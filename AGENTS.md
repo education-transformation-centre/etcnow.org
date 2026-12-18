@@ -4,7 +4,7 @@
 
 ## Project
 
-`etcnow-org` — the Education Transformation Centre website (etcnow.org), rebuilt from the old WordPress/Breakdance site. Same stack as puremintbooks.com: Astro 7, Tailwind CSS 4 (Vite plugin), the Node adapter in `standalone` mode, deployed to Railway. Requires Node >= 22.23.4.
+`etcnow-org` — the Education Transformation Centre website (etcnow.org), rebuilt from the old WordPress/Breakdance site. Same stack as puremintbooks.com: Astro 7, Tailwind CSS 4 (Vite plugin), the Node adapter in `standalone` mode, deployed to Railway. Requires Node >= 22.24.0.
 
 ## Commands
 
