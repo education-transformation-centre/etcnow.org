@@ -24,7 +24,7 @@ If the host's Node is too old, run them in a container:
 
 ## Contact form
 
-`src/actions/index.ts` holds the `contact` action. It validates with Zod, drops honeypot (`bot-field`) submissions silently, and emails the message through Resend's HTTP API. It needs `RESEND_API_KEY`, `CONTACT_TO` and `CONTACT_FROM` (see `.env.example`); any one missing fails closed with an error that asks the visitor to email instead. Astro inlines these at build time, so changing one needs a redeploy.
+`src/actions/index.ts` holds the `contact` action. It validates with Zod, drops honeypot (`bot-field`) submissions silently, and emails the message through ZeptoMail's HTTP API. It needs `ZEPTOMAIL_TOKEN`, `CONTACT_TO` and `CONTACT_FROM` (see `.env.example`); any one missing fails closed with an error that asks the visitor to email instead. Astro inlines these at build time, so changing one needs a redeploy.
 
 ## Deployment (Railway)
 

@@ -5,8 +5,8 @@ import { site } from "../data/site";
 
 /**
  * The /contact form posts here, and this emails the message to CONTACT_TO
- * through Resend's HTTP API. The API key never leaves the server: the browser
- * posts same-origin to the action, and only the action talks to Resend.
+ * through ZeptoMail's HTTP API. The API key never leaves the server: the browser
+ * posts same-origin to the action, and only the action talks to ZeptoMail.
  */
 
 const DELIVERY_FAILED = `Sorry — something went wrong on our end and your message wasn't sent. Please try again, or email ${site.email}.`;
@@ -60,36 +60,43 @@ export const server = {
 				return { ok: false, errors: z.flattenError(parsed.error).fieldErrors as Record<string, string[]>, values };
 			}
 
-			const apiKey = import.meta.env.RESEND_API_KEY;
+			// The console shows the token as `Zoho-enczapikey <token>`. Accept it pasted either way:
+			// ZeptoMail answers a doubled prefix with an empty-bodied 500.
+			const token = import.meta.env.ZEPTOMAIL_TOKEN?.trim().replace(/^(?:Zoho-enczapikey\s+)+/i, "");
 			const to = import.meta.env.CONTACT_TO;
 			const from = import.meta.env.CONTACT_FROM;
-			if (!apiKey || !to || !from) {
-				console.error("[contact] RESEND_API_KEY, CONTACT_TO or CONTACT_FROM is not set; message not sent.");
+			if (!token || !to || !from) {
+				console.error("[contact] ZEPTOMAIL_TOKEN, CONTACT_TO or CONTACT_FROM is not set; message not sent.");
 				throw new ActionError({ code: "INTERNAL_SERVER_ERROR", message: DELIVERY_FAILED });
 			}
 
 			const { name, email, message } = parsed.data;
 			let response: Response;
 			try {
-				response = await fetch("https://api.resend.com/emails", {
+				response = await fetch("https://api.zeptomail.com/v1.1/email", {
 					method: "POST",
-					headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+					headers: {
+						Authorization: `Zoho-enczapikey ${token}`,
+						"Content-Type": "application/json; charset=utf-8",
+						Accept: "application/json",
+					},
 					body: JSON.stringify({
-						from,
-						to: [to],
-						reply_to: email,
+						from: { address: from, name: site.name },
+						// `to` wraps each recipient in `email_address`; `reply_to` is flat. Not a typo.
+						to: [{ email_address: { address: to } }],
+						reply_to: [{ address: email, name }],
 						subject: `Website message from ${name}`,
-						text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+						textbody: `Name: ${name}\nEmail: ${email}\n\n${message}`,
 					}),
 					signal: AbortSignal.timeout(10_000),
 				});
 			} catch (error) {
-				console.error("[contact] Could not reach Resend:", error);
+				console.error("[contact] Could not reach ZeptoMail:", error);
 				throw new ActionError({ code: "INTERNAL_SERVER_ERROR", message: DELIVERY_FAILED });
 			}
 
 			if (!response.ok) {
-				console.error(`[contact] Resend answered ${response.status}:`, await response.text());
+				console.error(`[contact] ZeptoMail answered ${response.status}:`, await response.text());
 				throw new ActionError({ code: "INTERNAL_SERVER_ERROR", message: DELIVERY_FAILED });
 			}
 
