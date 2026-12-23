@@ -6,6 +6,13 @@ import node from "@astrojs/node";
 // https://astro.build/config
 export default defineConfig({
 	site: "https://etcnow.org",
+	// WordPress used trailing slashes; those URLs redirect to the ones without.
+	trailingSlash: "never",
+
+	redirects: {
+		// WordPress's sitemap, which search engines already know about.
+		"/wp-sitemap.xml": "/sitemap.xml",
+	},
 
 	security: {
 		// Railway terminates TLS at its proxy and forwards plain HTTP, so Astro only sees
