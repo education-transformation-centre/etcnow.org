@@ -1,5 +1,5 @@
 # Local development: the Astro dev server, served at https://etc-website.puremint.xyz by
-# Caddy in ~/infra (see ~/infra/README.md). `docker compose up -d` starts it.
+# Caddy in ~/infrastructure/orion/infra (see ~/infrastructure/orion/infra/README.md). `docker compose up -d` starts it.
 services:
   app:
     build:
@@ -16,7 +16,7 @@ services:
       - .:/app
       # Keep the container's Linux node_modules out of the host checkout.
       - node_modules:/app/node_modules
-    # Caddy in ~/infra routes etc-website.puremint.xyz to this port.
+    # Caddy in ~/infrastructure/orion/infra routes etc-website.puremint.xyz to this port.
     ports:
       - 127.0.0.1:8010:4321
 

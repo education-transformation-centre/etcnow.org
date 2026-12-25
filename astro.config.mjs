@@ -16,7 +16,7 @@ export default defineConfig({
 			{ protocol: "https", hostname: "etcnow.org" },
 			{ protocol: "https", hostname: "www.etcnow.org" },
 			{ protocol: "https", hostname: "**.up.railway.app" },
-			// The dev server from compose.yaml, behind Caddy in ~/infra.
+			// The dev server from compose.yaml, behind Caddy in ~/infrastructure/orion/infra.
 			{ protocol: "https", hostname: "etc-website.puremint.xyz" },
 		],
 	},
